@@ -1,0 +1,4 @@
+.direnv/
+result
+# The jj workspaces of jjin (<project>/.ws/<name>).
+.ws/
