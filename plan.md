@@ -2,8 +2,9 @@
 
 ## Status
 
-Draft from the talk on 30.12.2026. The project folder exists (devshell, this plan). Nothing of the design is built. Next:
-step 2 of the Rollout.
+From the talk on 30.12.2026. Step 2 of the Rollout is done: `nix/module.nix` with the road `direct`, and its VM test
+`nix/tests/direct.nix`. It does not run on a real machine yet. Next, both for the owner: step 1, if it is still open, and
+step 3.
 
 This plan replaces `~/nixos_system_flake/switch_to_iroh-interface.md`, called "the old plan" below.
 

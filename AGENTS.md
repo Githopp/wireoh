@@ -9,14 +9,14 @@ alpha, `alpha0` on beta. The network is `10.11.44.0/24`.
 Read `plan.md` before you change something. It has the design, the reasons, and the steps in order. Do only the step
 that the owner asks for, and update its Status when a step is done.
 
-Code map (planned, nothing of it exists yet):
+Code map:
 
 - `nix/module.nix`: the NixOS module `services.wireoh`, exported as `nixosModules.default`.
 - `nix/tests/`: the NixOS VM tests, exported as flake checks.
-- `wireoh/`: the iroh daemon in Rust (step 8).
-- `wireoh-cache/`: the router for the Nix cache (step 6), from `irohif-cache`, under MPL-2.0.
+- `wireoh/`: the iroh daemon in Rust (step 8, does not exist yet).
+- `wireoh-cache/`: the router for the Nix cache (step 6, does not exist yet), from `irohif-cache`, under MPL-2.0.
 
-Checks: `nix flake check`. Until step 2 is done, it checks only the devshell.
+Checks: `nix flake check`. It runs the VM tests.
 
 How it reaches the system: the owner pushes it to GitHub. The system flake (`~/nixos_system_flake`) takes it as an
 input, and the owner runs `nix flake update <input>` and `rebuild switch` there.

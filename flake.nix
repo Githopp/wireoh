@@ -1,5 +1,5 @@
 {
-  description = "Development shell";
+  description = "WireGuard mesh of the NixOS machines, with iroh as an exchangeable road";
 
   inputs = {
     # Unstable so scaffolded dev environments are never outdated.
@@ -44,7 +44,10 @@
 
       # The banner shows these commands under the project name.
       commands = [
-        # { cmd = "pytest -q"; help = "run the tests"; }
+        {
+          cmd = "nix flake check";
+          help = "run the VM tests";
+        }
       ];
 
       # The banner shows the name and the version of these packages.
@@ -170,6 +173,10 @@
       '';
     in
     {
+      nixosModules.default = ./nix/module.nix;
+
+      checks.${system}.direct = pkgs.testers.runNixOSTest ./nix/tests/direct.nix;
+
       devShells.${system}.default = pkgs.mkShell {
         packages = packages ++ [
           agentTools.jjin
