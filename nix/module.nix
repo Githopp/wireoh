@@ -1,18 +1,25 @@
 # services.wireoh: one WireGuard interface for each peer of this host. The
 # reasons for the addresses, ports and names are in plan.md, under "Design".
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.services.wireoh;
+  inherit (config.networking) hostName;
 
-  # Made by the owner on each host. Not an option: a path literal in the
-  # configuration could copy the key into the Nix store.
-  privateKeyFile = "/var/lib/wireoh/private.key";
+  # The folder of private.key and private.key.next, made on each host. Not an
+  # option: a path literal in the configuration could copy a key into the Nix
+  # store.
+  keyDir = "/var/lib/wireoh";
 
   # null when this host is not in the list. The assertion below reports that, so
   # nothing here may fail before it.
-  self = cfg.machines.${config.networking.hostName} or null;
-  peers = lib.optionalAttrs (self != null) (removeAttrs cfg.machines [ config.networking.hostName ]);
+  self = cfg.machines.${hostName} or null;
+  peers = lib.optionalAttrs (self != null) (removeAttrs cfg.machines [ hostName ]);
 
   interfaceOf = name: "${name}0";
   tunnelAddress = machine: "10.11.44.${toString machine.id}";
@@ -23,6 +30,61 @@ let
     # 1500 of the LAN minus at most 80 bytes that WireGuard adds.
     mtu = 1420;
     endpoint = peer: "${peer.lanAddress}:${toString (portTo self)}";
+  };
+
+  # Shell lines that link the key of the interface. The public key in the list
+  # decides which one it is: a rebuild with a new one takes private.key.next, and
+  # a rollback takes private.key again. It is also in these lines so that a new
+  # public key restarts the interface. networkd cannot run them, and NixOS
+  # reports that.
+  linkKey = interface: ''
+    listed=${lib.escapeShellArg self.publicKey}
+    used=
+    for key in ${keyDir}/private.key ${keyDir}/private.key.next; do
+      if [ -s "$key" ] && [ "$(wg pubkey < "$key")" = "$listed" ]; then
+        used=$key
+      fi
+    done
+    if [ -z "$used" ]; then
+      echo "No key in ${keyDir} belongs to the publicKey of ${hostName} in the list, $listed." >&2
+      echo "Run 'sudo wireoh-rotate' and put the key that it prints in the list." >&2
+      exit 1
+    fi
+    mkdir -p /run/wireoh
+    ln -sfn "$used" /run/wireoh/${interface}.key
+    # The date of the key, for the reminder: users cannot look into ${keyDir}.
+    touch -r "$used" /run/wireoh/key-made
+  '';
+
+  rotate = pkgs.writeShellApplication {
+    name = "wireoh-rotate";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.wireguard-tools
+    ];
+    text = ''
+      if [ "$(id -u)" -ne 0 ]; then
+        echo "wireoh-rotate: run it with sudo" >&2
+        exit 1
+      fi
+      umask 077
+      mkdir -p ${keyDir}
+      cd ${keyDir}
+
+      # The next key of the last rotation is in use: it replaces the old key.
+      if [ -s private.key.next ] && [ "$(wg pubkey < private.key.next)" = ${lib.escapeShellArg self.publicKey} ]; then
+        mv -f private.key.next private.key
+      fi
+      # A next key that is not in use stays: the owner may have put it in the
+      # list already.
+      if [ ! -s private.key.next ]; then
+        wg genkey > private.key.new
+        mv -f private.key.new private.key.next
+      fi
+
+      echo "Put this publicKey of ${hostName} in the list, then rebuild all hosts:" >&2
+      wg pubkey < private.key.next
+    '';
   };
 
   ids = lib.mapAttrsToList (_: machine: machine.id) cfg.machines;
@@ -68,7 +130,10 @@ in
             };
             publicKey = lib.mkOption {
               type = lib.types.singleLineStr;
-              description = "The WireGuard public key of the machine.";
+              description = ''
+                The WireGuard public key of the machine. `sudo wireoh-rotate` on
+                that machine prints a new one.
+              '';
             };
             lanAddress = lib.mkOption {
               type = lib.types.singleLineStr;
@@ -93,7 +158,7 @@ in
     assertions = [
       {
         assertion = self != null;
-        message = "services.wireoh.machines has no entry for this host, \"${config.networking.hostName}\".";
+        message = "services.wireoh.machines has no entry for this host, \"${hostName}\".";
       }
       {
         assertion = lib.allUnique ids;
@@ -116,7 +181,8 @@ in
           ips = [ "${tunnelAddress self}/32" ];
           listenPort = portTo peer;
           inherit (roads.${peer.road}) mtu;
-          inherit privateKeyFile;
+          privateKeyFile = "/run/wireoh/${interfaceOf name}.key";
+          preSetup = linkKey (interfaceOf name);
           peers = [
             {
               inherit name;
@@ -133,6 +199,32 @@ in
       ) peers;
 
       networkmanager.unmanaged = map (name: "interface-name:${interfaceOf name}") (lib.attrNames peers);
+    };
+
+    environment.systemPackages = [ rotate ];
+
+    # A notification on the desktop, every day until the key is changed.
+    systemd.user.services.wireoh-key-reminder = {
+      description = "Reminder to change an old WireGuard key of Wireoh";
+      unitConfig.ConditionUser = "!@system";
+      serviceConfig.Type = "oneshot";
+      path = [ pkgs.libnotify ];
+      script = ''
+        if [ -n "$(find /run/wireoh/key-made -mtime +365)" ]; then
+          notify-send --urgency=critical "The WireGuard key of ${hostName} is older than a year" \
+            "Run 'sudo wireoh-rotate', put the key that it prints in the list, and rebuild all hosts."
+        fi
+      '';
+    };
+    systemd.user.timers.wireoh-key-reminder = {
+      description = "Reminder to change an old WireGuard key of Wireoh";
+      wantedBy = [ "timers.target" ];
+      unitConfig.ConditionUser = "!@system";
+      timerConfig = {
+        # Not right at the login: the desktop must be ready for notifications.
+        OnStartupSec = "10min";
+        OnUnitActiveSec = "1d";
+      };
     };
   };
 }

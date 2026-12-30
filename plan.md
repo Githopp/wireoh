@@ -2,9 +2,9 @@
 
 ## Status
 
-From the talk on 30.12.2026. Step 2 of the Rollout is done: `nix/module.nix` with the road `direct`, and its VM test
-`nix/tests/direct.nix`. It does not run on a real machine yet. Next, both for the owner: step 1, if it is still open, and
-step 3.
+From the talk on 30.12.2026. Step 2 of the Rollout is done: `nix/module.nix` with the road `direct` and the key
+rotation, and the VM tests `nix/tests/direct.nix` and `nix/tests/rotate.nix`. It does not run on a real machine yet.
+Next, both for the owner: step 1, if it is still open, and step 3.
 
 This plan replaces `~/nixos_system_flake/switch_to_iroh-interface.md`, called "the old plan" below.
 
@@ -64,6 +64,19 @@ Each machine has an `id`, a WireGuard public key, a LAN address, and later an ir
   interfaces of a host use the same key.
 - The kernel allows 15 characters for the name of an interface.
 
+### Key Rotation
+
+- `sudo wireoh-rotate` makes `private.key.next` and prints its public key. The tunnel does not change. The owner puts
+  the public key in the list and rebuilds all hosts.
+- The interface takes the key that belongs to the public key of its host in the list. So the rebuild switches the key,
+  and a rollback goes back to the old one. The next rotation deletes the old key. Without a key that fits, the interface
+  does not start and says why.
+- The tunnel is down between the two rebuilds. So do it at home, and use the LAN address for SSH, not `beta0`.
+- A timer of the user shows a notification every day when the key is older than a year.
+- It is not automatic. The public keys are no secret, but who can change the list decides who is in. A host that rotates
+  alone would need the right to change the system flake and to rebuild both hosts. WireGuard changes the keys that
+  encrypt the traffic about every 2 minutes anyway.
+
 ### Road
 
 A setting for each pair of machines. Both ends must use the same one.
@@ -117,6 +130,8 @@ should need no conntrack mark, unlike rayfish with its `200::/7`. Test it with M
 ## Validation
 
 - VM test, `direct`: ping works in both directions. A machine with a key that is not in the list gets no answer.
+- VM test, key rotation: the rebuild takes the new key, and the old key gets no answer after it. A rollback takes the
+  old key again. The reminder comes when the key is older than a year.
 - VM tests, `iroh`: a ping with full packets of 1120 bytes, a path through a relay only, a restart of the daemon, and no
   packet of the daemon on `beta0`.
 - Real machines: `ssh one@beta0` and Moonlight to `beta0`, both also with Mullvad connected.
@@ -128,7 +143,7 @@ should need no conntrack mark, unlike rayfish with its `200::/7`. Test it with M
 1. **Owner, soon:** renew the cache signing keys. Run `ray-rotate cache`, rebuild both hosts, then run
    `ray-rotate cache finish`. On 26.12.2026 an agent printed both private keys into its conversation, so they have left
    the machine.
-2. **Agent:** build the NixOS module with the road `direct`, and its VM test.
+2. **Agent:** build the NixOS module with the road `direct` and the key rotation, and their VM tests.
 3. **Owner:** push this project to GitHub. Make the WireGuard keys on both hosts. Give both machines a fixed address in
    the router. Run `mullvad lan get` on beta.
 4. **Agent:** wire it into the system flake, next to rayfish. The two use different addresses and ports. Also:

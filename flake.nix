@@ -175,7 +175,10 @@
     {
       nixosModules.default = ./nix/module.nix;
 
-      checks.${system}.direct = pkgs.testers.runNixOSTest ./nix/tests/direct.nix;
+      checks.${system} = {
+        direct = pkgs.testers.runNixOSTest ./nix/tests/direct.nix;
+        rotate = pkgs.testers.runNixOSTest ./nix/tests/rotate.nix;
+      };
 
       devShells.${system}.default = pkgs.mkShell {
         packages = packages ++ [

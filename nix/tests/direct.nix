@@ -1,55 +1,7 @@
 # The road `direct`: two machines reach each other, and a machine whose key is
 # not in the list gets no answer.
 let
-  # The private key of a test machine is a hash of its name, made at boot. So
-  # none is in the repository or the Nix store, and these public keys stay the
-  # same.
-  publicKeys = {
-    alpha = "QeXJzbhHzDUrWMrlL/Gn8AyzSkpll3cqrqsxO+sAolk=";
-    beta = "9d2y2xjhRojmI470ALVrPu69vnHQ5j44wtjwlu96JHo=";
-    stranger = "gGy2is8Ziy43/pGqYOHWzt7BoGsolZ3E4XhrPuDuAxM=";
-  };
-
-  # A machine of the test with the fleet `ids`: { <name> = <id>; }.
-  machine =
-    ids:
-    {
-      config,
-      lib,
-      nodes,
-      pkgs,
-      ...
-    }:
-    {
-      imports = [ ../module.nix ];
-
-      # As on the real hosts: WireGuard alone decides who is in.
-      networking.firewall.enable = false;
-
-      services.wireoh = {
-        enable = true;
-        machines = lib.mapAttrs (name: id: {
-          inherit id;
-          publicKey = publicKeys.${name};
-          lanAddress = nodes.${name}.networking.primaryIPAddress;
-        }) ids;
-      };
-
-      systemd.services.test-key = {
-        requiredBy = [ "sysinit.target" ];
-        before = [ "sysinit.target" ];
-        unitConfig.DefaultDependencies = false;
-        after = [ "local-fs.target" ];
-        path = [ pkgs.xxd ];
-        serviceConfig.Type = "oneshot";
-        script = ''
-          umask 077
-          mkdir -p /var/lib/wireoh
-          printf 'wireoh test %s' ${config.networking.hostName} | sha256sum | cut -c1-64 \
-            | xxd -r -p | base64 > /var/lib/wireoh/private.key
-        '';
-      };
-    };
+  inherit (import ./machine.nix) machine publicKeys;
 
   fleet = {
     alpha = 1;
