@@ -1,6 +1,32 @@
-# Agent Instructions
+# Wireoh: Agent Instructions
 
-`new-devshell` wrote this file. Change it to fit this project.
+## The Project
+
+Wireoh connects the NixOS machines of the owner. WireGuard is the trust: it alone decides who is in. iroh is only the
+road for the WireGuard packets, and it can be exchanged. Each peer has its own interface, named after it: `beta0` on
+alpha, `alpha0` on beta. The network is `10.11.44.0/24`.
+
+Read `plan.md` before you change something. It has the design, the reasons, and the steps in order. Do only the step
+that the owner asks for, and update its Status when a step is done.
+
+Code map (planned, nothing of it exists yet):
+
+- `nix/module.nix`: the NixOS module `services.wireoh`, exported as `nixosModules.default`.
+- `nix/tests/`: the NixOS VM tests, exported as flake checks.
+- `wireoh/`: the iroh daemon in Rust (step 8).
+- `wireoh-cache/`: the router for the Nix cache (step 6), from `irohif-cache`, under MPL-2.0.
+
+Checks: `nix flake check`. Until step 2 is done, it checks only the devshell.
+
+How it reaches the system: the owner pushes it to GitHub. The system flake (`~/nixos_system_flake`) takes it as an
+input, and the owner runs `nix flake update <input>` and `rebuild switch` there.
+
+Rules for this project:
+
+- Keep the stack small. The daemon only carries packets: no names, no membership, no firewall, no own encryption.
+- Use iroh from crates.io, without forks or patches.
+- The daemon never runs as root and never sees a WireGuard key.
+- Never print a private key, and never put one into the repository or the Nix store.
 
 ## Version Control: jj
 
