@@ -47,5 +47,15 @@ in
     with subtest("only the key was missing"):
         alpha.succeed("wg set beta0 peer ${publicKeys.stranger} allowed-ips 10.11.44.2/32")
         stranger.wait_until_succeeds(f"{ping} alpha0", timeout=timedelta(minutes=1))
+
+    with subtest("a stopped interface fails closed"):
+        # The /32 peer route wins while the interface is up.
+        beta.succeed("ip route get 10.11.44.1 | grep 'dev alpha0'")
+        beta.succeed("systemctl stop wireguard-alpha0.service")
+        # Once that /32 route is withdrawn, the /24 fallback rejects the packet.
+        beta.succeed("ip route show type unreachable | grep -F '10.11.44.0/24'")
+        beta.fail("ip route get 10.11.44.1")
+        beta.succeed("systemctl restart wireguard-alpha0.target")
+        beta.wait_until_succeeds("ip route get 10.11.44.1 | grep 'dev alpha0'")
   '';
 }

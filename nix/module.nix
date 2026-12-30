@@ -89,6 +89,15 @@ let
 
   ids = lib.mapAttrsToList (_: machine: machine.id) cfg.machines;
   badIds = lib.filterAttrs (_: machine: machine.id < 1 || machine.id > 254) cfg.machines;
+
+  # A WireGuard public key is 32 bytes. The restricted final significant
+  # character requires zero pad bits, so non-canonical base64 is rejected.
+  publicKeyPattern = "[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=";
+  publicKeys = lib.mapAttrsToList (_: machine: machine.publicKey) cfg.machines;
+  badPublicKeys = lib.filterAttrs (
+    _: machine: (builtins.match publicKeyPattern machine.publicKey) == null
+  ) cfg.machines;
+
   longNames = lib.filter (interface: lib.stringLength interface > 15) (
     map interfaceOf (lib.attrNames peers)
   );
@@ -169,6 +178,14 @@ in
         message = "services.wireoh.machines: the id must be from 1 to 254: ${lib.concatStringsSep ", " (lib.attrNames badIds)}.";
       }
       {
+        assertion = badPublicKeys == { };
+        message = "services.wireoh.machines: publicKey must be a canonical WireGuard public key: ${lib.concatStringsSep ", " (lib.attrNames badPublicKeys)}.";
+      }
+      {
+        assertion = lib.allUnique publicKeys;
+        message = "services.wireoh.machines: two machines have the same publicKey.";
+      }
+      {
         assertion = longNames == [ ];
         message = "services.wireoh.machines: the kernel allows 15 characters for the name of an interface: ${lib.concatStringsSep ", " longNames}.";
       }
@@ -199,6 +216,24 @@ in
       ) peers;
 
       networkmanager.unmanaged = map (name: "interface-name:${interfaceOf name}") (lib.attrNames peers);
+    };
+
+    # Keep tunnel traffic off other routes when no peer interface is available.
+    # The more-specific /32 peer routes continue to take precedence while up.
+    systemd.services.wireoh-fail-closed = {
+      description = "Fail closed for Wireoh tunnel addresses";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "network-pre.target" ];
+      before = [ "network-pre.target" ];
+
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        # Never replace another service's route. ExecStop only runs if
+        # ExecStart succeeded, so a failed start cannot remove it either.
+        ExecStart = "${pkgs.iproute2}/bin/ip route add unreachable 10.11.44.0/24 metric 1024";
+        ExecStop = "${pkgs.iproute2}/bin/ip route del unreachable 10.11.44.0/24 metric 1024";
+      };
     };
 
     environment.systemPackages = [ rotate ];

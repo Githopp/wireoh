@@ -4,7 +4,8 @@
 
 From the talk on 30.12.2026. Step 2 of the Rollout is done: `nix/module.nix` with the road `direct` and the key
 rotation, and the VM tests `nix/tests/direct.nix` and `nix/tests/rotate.nix`. It does not run on a real machine yet.
-Next, both for the owner: step 1, if it is still open, and step 3.
+The step 4 system changes are prepared in the wireoh-reviewed workspace. Both hosts evaluated with a local input.
+Publish the module before locking the GitHub input. Steps 1, 3 and the live checks in step 5 still need owner verification.
 
 This plan replaces `~/nixos_system_flake/switch_to_iroh-interface.md`, called "the old plan" below.
 
@@ -59,6 +60,7 @@ Each machine has an `id`, a WireGuard public key, a LAN address, and later an ir
 - An interface listens on 51820 + the `id` of its peer. So the endpoint of a peer is its LAN address and 51820 + the own
   `id`: alpha reaches beta at `192.168.100.111:51821`.
 - `allowedIPs` is only the `/32` of that peer.
+- Reject duplicate or malformed public keys. An unreachable route for the /24 catches traffic when a peer /32 disappears.
 - `networking.hosts` gives the peer the name of its interface, so `ssh one@beta0` works on alpha.
 - The private key is made on each host, in `/var/lib/wireoh/`. It never enters a repository or the Nix store. All
   interfaces of a host use the same key.
@@ -119,8 +121,8 @@ Rust, with iroh 1.7 from crates.io and no forks.
 - WireGuard alone decides who is in. A machine without a listed key gets no answer.
 - A hacked daemon can block traffic, and it sees who talks to whom and when. It cannot read the traffic.
 - The public relays and the DNS of iroh see the same: endpoint ids and IP addresses. rayfish uses them today as well.
-- A peer reaches every open port through the tunnel, because the firewall of both hosts is off. The LAN allows the same
-  today. rayfish has a list of allowed ports, and that goes away with it.
+- The system flake filters incoming Wireoh traffic with nftables. It allows replies, ICMP and the TCP and UDP ports
+  listed for rayfish. Move those port lists to independent options before removing rayfish in step 7.
 
 ### Mullvad
 
