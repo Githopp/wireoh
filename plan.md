@@ -60,8 +60,9 @@ Each machine has an `id`, a WireGuard public key, a LAN address, and later an ir
 - An interface listens on 51820 + the `id` of its peer. So the endpoint of a peer is its LAN address and 51820 + the own
   `id`: alpha reaches beta at `192.168.100.111:51821`.
 - `allowedIPs` is only the `/32` of that peer.
-- Reject duplicate or malformed public keys. An unreachable route for the /24 catches traffic when a peer /32 disappears.
-  A rebuild never restarts its unit, because without both routes the packets would leave outside of the tunnel.
+- Reject duplicate or malformed public keys and LAN addresses.
+- An unreachable route for the /24 catches traffic when a peer /32 disappears. A rebuild never restarts its unit,
+  because without both routes the packets would leave outside of the tunnel.
 - `networking.hosts` gives the peer the name of its interface, so `ssh one@beta0` works on alpha.
 - The private key is made on each host, in `/var/lib/wireoh/`. It never enters a repository or the Nix store. All
   interfaces of a host use the same key.

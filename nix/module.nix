@@ -98,6 +98,13 @@ let
     _: machine: (builtins.match publicKeyPattern machine.publicKey) == null
   ) cfg.machines;
 
+  # jj mzxwyunl: wg rejects others at runtime
+  octet = "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])";
+  lanAddresses = lib.mapAttrsToList (_: machine: machine.lanAddress) cfg.machines;
+  badLanAddresses = lib.filterAttrs (
+    _: machine: (builtins.match "(${octet}\\.){3}${octet}" machine.lanAddress) == null
+  ) cfg.machines;
+
   longNames = lib.filter (interface: lib.stringLength interface > 15) (
     map interfaceOf (lib.attrNames peers)
   );
@@ -184,6 +191,14 @@ in
       {
         assertion = lib.allUnique publicKeys;
         message = "services.wireoh.machines: two machines have the same publicKey.";
+      }
+      {
+        assertion = badLanAddresses == { };
+        message = "services.wireoh.machines: lanAddress must be an IPv4 address: ${lib.concatStringsSep ", " (lib.attrNames badLanAddresses)}.";
+      }
+      {
+        assertion = lib.allUnique lanAddresses;
+        message = "services.wireoh.machines: two machines have the same lanAddress.";
       }
       {
         assertion = longNames == [ ];

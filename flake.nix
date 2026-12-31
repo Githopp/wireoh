@@ -158,7 +158,7 @@
       nixosModules.default = ./nix/module.nix;
 
       checks.${system} = {
-        public-keys = import ./nix/tests/public-keys.nix { inherit pkgs lib; };
+        fleet = import ./nix/tests/fleet.nix { inherit pkgs lib; };
         direct = pkgs.testers.runNixOSTest ./nix/tests/direct.nix;
         rotate = pkgs.testers.runNixOSTest ./nix/tests/rotate.nix;
         rebuild = pkgs.testers.runNixOSTest ./nix/tests/rebuild.nix;
