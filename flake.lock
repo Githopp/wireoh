@@ -3,14 +3,17 @@
     "bun2nix": {
       "inputs": {
         "flake-parts": [
+          "factory",
           "llm-agents",
           "flake-parts"
         ],
         "nixpkgs": [
+          "factory",
           "llm-agents",
           "nixpkgs"
         ],
         "systems": [
+          "factory",
           "llm-agents",
           "systems"
         ]
@@ -29,9 +32,33 @@
         "type": "github"
       }
     },
+    "factory": {
+      "inputs": {
+        "llm-agents": "llm-agents",
+        "microvm": "microvm",
+        "nixpkgs": "nixpkgs_2",
+        "pi": "pi",
+        "review-flow": "review-flow"
+      },
+      "locked": {
+        "lastModified": 1798661541,
+        "narHash": "sha256-e3rs7iOkYEfs882F7I9dsmvWYUvR9gWT4gxANUrTO9Q=",
+        "ref": "HEAD",
+        "rev": "a71d8a68cb6bb81994045348e3d7fa8b5abaf56a",
+        "revCount": 499,
+        "type": "git",
+        "url": "file:///home/one/projects/factory"
+      },
+      "original": {
+        "ref": "HEAD",
+        "type": "git",
+        "url": "file:///home/one/projects/factory"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
+          "factory",
           "llm-agents",
           "nixpkgs"
         ]
@@ -50,21 +77,6 @@
         "type": "github"
       }
     },
-    "jail-nix": {
-      "locked": {
-        "lastModified": 1797799096,
-        "narHash": "sha256-tXIEupsqU8WvrsqpSAULnq6Z+GT84kPxWXkGTBsoT2g=",
-        "owner": "~alexdavid",
-        "repo": "jail.nix",
-        "rev": "5e2e48e5217ded4e2ca139f9669731c391dabac6",
-        "type": "sourcehut"
-      },
-      "original": {
-        "owner": "~alexdavid",
-        "repo": "jail.nix",
-        "type": "sourcehut"
-      }
-    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -73,11 +85,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798591932,
-        "narHash": "sha256-inRW780cLXf/HKJIc36nohC/+FEbwHvyKMM4xelxG3k=",
+        "lastModified": 1798100756,
+        "narHash": "sha256-S1WoJhG8Y4eAFGJJiWSXHxQ/5l46vlKNprg/gEvGAxY=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "db0755f1ded9795ba4164ece803a1e8b6e42cc6d",
+        "rev": "c65f6be5dc7addc84d89c3309396a8f73f51b056",
         "type": "github"
       },
       "original": {
@@ -89,16 +101,17 @@
     "microvm": {
       "inputs": {
         "nixpkgs": [
+          "factory",
           "nixpkgs"
         ],
         "spectrum": "spectrum"
       },
       "locked": {
-        "lastModified": 1798140963,
-        "narHash": "sha256-GwexaK7LLtI1jiKCI2K31xhmishSUhwZUXqPcvJS9ng=",
+        "lastModified": 1797609489,
+        "narHash": "sha256-H2MTAnCg0ecyRrriZ/UvtreedaiS6qh+MiV72o62284=",
         "owner": "microvm-nix",
         "repo": "microvm.nix",
-        "rev": "2439516f8a0021296b2ffc10d5cd67f984263ae8",
+        "rev": "030f2256cafaefee7b3545829b563a4ac86244dc",
         "type": "github"
       },
       "original": {
@@ -141,11 +154,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1798465808,
-        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
@@ -171,17 +184,33 @@
         "type": "github"
       }
     },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "pi": {
       "inputs": {
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
-        "lastModified": 1798592438,
-        "narHash": "sha256-lEOkzJf4NPu794AWVVuazbzwaOI/Ax/U1+gbUbY8Abg=",
+        "lastModified": 1798110364,
+        "narHash": "sha256-G7Yk9xkJ7IGrxqgRfwfhJ4U8oew0Q62c4JJdwQ2igWQ=",
         "owner": "earendil-works",
         "repo": "pi",
-        "rev": "6549fef836a13f6e9e8a073761c809616e5dd19a",
+        "rev": "d4b13774a1591bc29129be43abc4f3e03f0ad5fe",
         "type": "github"
       },
       "original": {
@@ -191,13 +220,25 @@
         "type": "github"
       }
     },
+    "review-flow": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798144124,
+        "narHash": "sha256-qPoWDkZm6Np1qeUaTBItIQZS47v3O7LBElpWzOyfo4M=",
+        "rev": "708082cd771d59a2d5f7b7954cf32d865ac3d62c",
+        "revCount": 8,
+        "type": "git",
+        "url": "file:///home/one/projects/review_flow"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/one/projects/review_flow"
+      }
+    },
     "root": {
       "inputs": {
-        "jail-nix": "jail-nix",
-        "llm-agents": "llm-agents",
-        "microvm": "microvm",
-        "nixpkgs": "nixpkgs_2",
-        "pi": "pi"
+        "factory": "factory",
+        "nixpkgs": "nixpkgs_4"
       }
     },
     "spectrum": {

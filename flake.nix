@@ -5,18 +5,13 @@
     # Unstable so scaffolded dev environments are never outdated.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # The inputs of jjin and lab (agent-tools/): the jails (jail-nix),
-    # the coding agents (llm-agents: Claude Code and Vibe; pi) and the lab
-    # VM (microvm). llm-agents and pi keep their own nixpkgs, so the binary
-    # cache of llm-agents serves its builds; the lab VM uses the nixpkgs of
-    # this project.
-    jail-nix.url = "sourcehut:~alexdavid/jail.nix";
-    llm-agents.url = "github:numtide/llm-agents.nix";
-    pi.url = "github:earendil-works/pi/main";
-    microvm = {
-      url = "github:microvm-nix/microvm.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # The command `factory`: `factory workspace` (agents in their own jj
+    # workspace) and `factory lab` (a NixOS VM for agents). `nix flake update
+    # factory` brings a new one. No `follows`: its tools keep the inputs of
+    # the factory, so they are the same store paths as those of its service.
+    # With `?ref=HEAD`, Nix takes the last commit from .git alone and needs
+    # no other file of the factory.
+    factory.url = "git+file:///home/one/projects/factory?ref=HEAD";
   };
 
   outputs =
@@ -54,20 +49,8 @@
       versions = [ ];
 
       # ----------------------------------------------------------------------
-      # jjin and lab: the same in every stack of devshell-templates.
-      # ----------------------------------------------------------------------
-
-      # agent-tools/ is a copy of the agent tools of the system flake, made
-      # by new-devshell. It builds jjin (agents in their own jj
-      # workspace) and lab (a NixOS VM for agents) from the inputs of this
-      # project, so `nix flake update` updates them. The devshell puts both
-      # before the commands of the system on the PATH. A later change of the
-      # master copy does not reach this project: copy the folder again.
-      agentTools = import ./agent-tools { inherit pkgs inputs; };
-
-      # ----------------------------------------------------------------------
-      # The banner: the same in every stack of devshell-templates. Change it
-      # there in all stacks together, not in one project.
+      # The banner: the same in every project of the factory. Change it in
+      # templates/flake.nix of the factory, not in one project.
       # ----------------------------------------------------------------------
 
       # The banner tells you on entry what the project is, what it can do,
@@ -132,17 +115,16 @@
           n=$(count 'conflicts() & mutable()')
           [ "$n" -gt 0 ] && line "$(plural "$n" change) with conflicts → jj log -r 'conflicts()'"
 
-          # The agent workspaces of jjin live in .ws/<name>; list them so
+          # The workspaces of `factory workspace` live in .ws/<name>; list them so
           # that finished agent work is not forgotten.
           ws=""
           hint=""
           for dir in .ws/*/; do
             [ -d "$dir" ] || continue
             name=$(basename "$dir")
-            # Without the copy of your open work that an agent of jjin stands on.
-            n=$(count "(::\"$name\"@ ~ ::@) ~ empty() ~ subject(glob:\"jjin: copy of your open work*\")")
-            ws="$ws, $name ($n not landed)"
-            [ "$n" -gt 0 ] && hint=" → jjin land <name>"
+            n=$(count "(::\"$name\"@ ~ ::@) ~ empty()")
+            ws="$ws, $name ($n not shipped)"
+            [ "$n" -gt 0 ] && hint=" → factory ship <name>"
           done
           [ -n "$ws" ] && line "agent workspaces: ''${ws#, }$hint"
         fi
@@ -155,7 +137,7 @@
           line "nixpkgs locked $days days ago"
         fi
 
-        # lab keeps the disk of its VM in .lab/; QEMU holds .lab/run.lock
+        # `factory lab` keeps the disk of its VM in .lab/; QEMU holds .lab/run.lock
         # while the VM runs.
         if [ -d .lab ]; then
           size=$(du -sh .lab 2>/dev/null | cut -f1)
@@ -163,7 +145,7 @@
           if [ -e .lab/run.lock ] && command -v flock >/dev/null; then
             if flock -n .lab/run.lock true 2>/dev/null; then state="stopped"; else state="running"; fi
           fi
-          line "lab VM ''${state:+$state, }disk .lab/ $size → lab destroy frees it"
+          line "lab VM ''${state:+$state, }disk .lab/ $size → factory lab destroy frees it"
         fi
       '';
       bannerHook = ''
@@ -182,9 +164,9 @@
       };
 
       devShells.${system}.default = pkgs.mkShell {
+        # This `factory` comes before the one of the system on the PATH.
         packages = packages ++ [
-          agentTools.jjin
-          agentTools.lab
+          inputs.factory.packages.${system}.default
         ];
         shellHook = projectHook + bannerHook;
       };

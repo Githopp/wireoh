@@ -181,7 +181,7 @@ For step 2:
 > is longer than 15 characters. Tell NetworkManager to leave the interfaces alone.
 >
 > Add the VM test for `direct` from Validation in `nix/tests/direct.nix`, as a flake check. Set the `description` of
-> `flake.nix`, and add the test to its `commands`. Leave the parts for jjin, lab and the banner as they are.
+> `flake.nix`, and add the test to its `commands`. Leave the banner as it is.
 >
 > Write no Rust yet. Do not push, do not run `rebuild`, do not change other repositories, and never print a private key.
 > Done when `nix flake check` passes. Then update the Status of `plan.md`, and give the owner the commands for step 3.

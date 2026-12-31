@@ -1,4 +1,4 @@
 .direnv/
 result
-# The jj workspaces of jjin (<project>/.ws/<name>).
+# The jj workspaces of `factory workspace` (<project>/.ws/<name>).
 .ws/
