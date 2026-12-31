@@ -33,6 +33,14 @@ in
           isNormalUser = true;
           linger = true;
         };
+        # jj xqornoux: same as in gdm.nix
+        users.groups.gdm = { };
+        users.users.gdm-greeter = {
+          isSystemUser = true;
+          uid = 60578;
+          group = "gdm";
+          linger = true;
+        };
         systemd.user.services.notifications = {
           wantedBy = [ "default.target" ];
           script = ''
@@ -134,6 +142,11 @@ in
           alpha.succeed("systemctl restart wireguard-beta0.service")
           alpha.succeed(remind)
           alpha.wait_until_succeeds(notified, timeout=minute)
+
+      with subtest("the login screen gets no reminder"):
+          alpha.wait_for_unit("default.target", "gdm-greeter")
+          greeter = "systemctl --user --machine=gdm-greeter@"
+          assert alpha.execute(f"{greeter} is-active wireoh-key-reminder.timer")[1].strip() == "inactive"
 
       with subtest("the reminder comes on the next day, also after a suspend"):
           last_run = "systemctl --user --machine=one@ show -P InvocationID wireoh-key-reminder.service"

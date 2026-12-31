@@ -87,6 +87,12 @@ let
     '';
   };
 
+  # jj xqornoux: no reminder for GDM greeters
+  forPeople = {
+    ConditionUser = "!@system";
+    ConditionGroup = "!gdm";
+  };
+
   ids = lib.mapAttrsToList (_: machine: machine.id) cfg.machines;
   badIds = lib.filterAttrs (_: machine: machine.id < 1 || machine.id > 254) cfg.machines;
 
@@ -258,7 +264,7 @@ in
     # A notification on the desktop, every day until the key is changed.
     systemd.user.services.wireoh-key-reminder = {
       description = "Reminder to change an old WireGuard key of Wireoh";
-      unitConfig.ConditionUser = "!@system";
+      unitConfig = forPeople;
       serviceConfig.Type = "oneshot";
       path = [ pkgs.libnotify ];
       script = ''
@@ -271,7 +277,7 @@ in
     systemd.user.timers.wireoh-key-reminder = {
       description = "Reminder to change an old WireGuard key of Wireoh";
       wantedBy = [ "timers.target" ];
-      unitConfig.ConditionUser = "!@system";
+      unitConfig = forPeople;
       timerConfig = {
         # jj wnntmwus: desktop must be ready
         OnStartupSec = "10min";

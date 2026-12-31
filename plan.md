@@ -135,7 +135,8 @@ should need no conntrack mark, unlike rayfish with its `200::/7`. Test it with M
 
 - VM test, `direct`: ping works in both directions. A machine with a key that is not in the list gets no answer.
 - VM test, key rotation: the rebuild takes the new key, and the old key gets no answer after it. A rollback takes the
-  old key again. The reminder comes when the key is older than a year.
+  old key again. The reminder comes when the key is older than a year, also after a suspend, but not on the login
+  screen.
 - VM test, rebuild: while the interface restarts, no packet for a peer takes the default route.
 - VM tests, `iroh`: a ping with full packets of 1120 bytes, a path through a relay only, a restart of the daemon, and no
   packet of the daemon on `beta0`.
