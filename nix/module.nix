@@ -273,9 +273,10 @@ in
       wantedBy = [ "timers.target" ];
       unitConfig.ConditionUser = "!@system";
       timerConfig = {
-        # Not right at the login: the desktop must be ready for notifications.
+        # jj wnntmwus: desktop must be ready
         OnStartupSec = "10min";
-        OnUnitActiveSec = "1d";
+        # jj wnntmwus: also after a suspend
+        OnCalendar = "daily";
       };
     };
   };

@@ -134,5 +134,12 @@ in
           alpha.succeed("systemctl restart wireguard-beta0.service")
           alpha.succeed(remind)
           alpha.wait_until_succeeds(notified, timeout=minute)
+
+      with subtest("the reminder comes on the next day, also after a suspend"):
+          last_run = "systemctl --user --machine=one@ show -P InvocationID wireoh-key-reminder.service"
+          before = alpha.succeed(last_run).strip()
+          # jj wnntmwus: looks like a resume
+          alpha.succeed("date -s '+2 days'")
+          alpha.wait_until_succeeds(f"test \"$({last_run})\" != '{before}'", timeout=minute)
     '';
 }
