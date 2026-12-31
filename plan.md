@@ -61,6 +61,7 @@ Each machine has an `id`, a WireGuard public key, a LAN address, and later an ir
   `id`: alpha reaches beta at `192.168.100.111:51821`.
 - `allowedIPs` is only the `/32` of that peer.
 - Reject duplicate or malformed public keys. An unreachable route for the /24 catches traffic when a peer /32 disappears.
+  A rebuild never restarts its unit, because without both routes the packets would leave outside of the tunnel.
 - `networking.hosts` gives the peer the name of its interface, so `ssh one@beta0` works on alpha.
 - The private key is made on each host, in `/var/lib/wireoh/`. It never enters a repository or the Nix store. All
   interfaces of a host use the same key.
@@ -134,6 +135,7 @@ should need no conntrack mark, unlike rayfish with its `200::/7`. Test it with M
 - VM test, `direct`: ping works in both directions. A machine with a key that is not in the list gets no answer.
 - VM test, key rotation: the rebuild takes the new key, and the old key gets no answer after it. A rollback takes the
   old key again. The reminder comes when the key is older than a year.
+- VM test, rebuild: while the interface restarts, no packet for a peer takes the default route.
 - VM tests, `iroh`: a ping with full packets of 1120 bytes, a path through a relay only, a restart of the daemon, and no
   packet of the daemon on `beta0`.
 - Real machines: `ssh one@beta0` and Moonlight to `beta0`, both also with Mullvad connected.

@@ -225,6 +225,8 @@ in
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-pre.target" ];
       before = [ "network-pre.target" ];
+      # jj wspqvllx: route stays during a rebuild
+      restartIfChanged = false;
 
       serviceConfig = {
         Type = "oneshot";

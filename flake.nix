@@ -161,6 +161,7 @@
         public-keys = import ./nix/tests/public-keys.nix { inherit pkgs lib; };
         direct = pkgs.testers.runNixOSTest ./nix/tests/direct.nix;
         rotate = pkgs.testers.runNixOSTest ./nix/tests/rotate.nix;
+        rebuild = pkgs.testers.runNixOSTest ./nix/tests/rebuild.nix;
       };
 
       devShells.${system}.default = pkgs.mkShell {
